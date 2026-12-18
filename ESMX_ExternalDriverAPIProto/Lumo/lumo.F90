@@ -39,6 +39,8 @@ module LUMO
     character(80)             :: compLabel
     character(:), allocatable :: badKey
     logical                   :: isFlag
+    character(:), allocatable :: configKey(:)
+
     rc = ESMF_SUCCESS
 
     ! derive from NUOPC_Model
@@ -92,7 +94,10 @@ module LUMO
         line=__LINE__, &
         file=__FILE__)) &
         return  ! bail out
-      hconfigNode = ESMF_HConfigCreateAt(hconfig, keyString=compLabel, rc=rc)
+      configKey = [ character(len=ESMF_MAXSTR) :: "ESMX", "Components", &
+        compLabel]
+      hconfigNode = ESMF_HConfigCreateAt(hconfig, keyStringList=configKey, &
+        rc=rc)
       if (ESMF_LogFoundError(rcToCheck=rc, msg=ESMF_LOGERR_PASSTHRU, &
         line=__LINE__, &
         file=__FILE__)) &
@@ -103,6 +108,8 @@ module LUMO
         vocabulary=["model        ", &  ! ESMX handled option
                     "petList      ", &  ! ESMX handled option
                     "ompNumThreads", &  ! ESMX handled option
+                    "stdout       ", &  ! ESMX handled option
+                    "stderr       ", &  ! ESMX handled option
                     "attributes   "  &  ! ESMX handled option
                    ], badKey=badKey, rc=rc)
       if (ESMF_LogFoundError(rcToCheck=rc, msg=ESMF_LOGERR_PASSTHRU, &

@@ -10,8 +10,15 @@
 # Licensed under the University of Illinois-NCSA License.
 #==============================================================================
 
+# Ensure ESMFMKFILE is set and valid
+if [ -z "$ESMFMKFILE" ] || [ ! -f "$ESMFMKFILE" ]; then
+  echo "Error: ESMFMKFILE environment variable is not set or file does" \
+       "not exist." >&2
+  exit 1
+fi
+
 # Obtain ESMF_INTERNAL_MPIRUN from esmf.mk
-command=`grep ESMF_INTERNAL_MPIRUN $ESMFMKFILE`
+command=$(grep ESMF_INTERNAL_MPIRUN "$ESMFMKFILE")
 eval $command
 
 #TOOLRUN="valgrind --leak-check=full"
@@ -28,16 +35,16 @@ then
    # tests where CMake is used under the hood to determine the correct
    # compiler and linker flags. Set them here to be available.
 
-   # We'll try to get the location from a spack installation of llvm-openmp if possible,
-   # but if we can't find that, then we'll fall back on assuming that libomp is available
-   # via homebrew.
+   # We'll try to get the location from a spack installation of llvm-openmp
+   # if possible, but if we can't find that, then we'll fall back on assuming
+   # that libomp is available via homebrew.
    homebrew_libomp_dir=/opt/homebrew/opt/libomp
 
    if command -v spack &>/dev/null; then
       # First try getting these from a spack-installed llvm-openmp:
       omp_dir=$(spack location -i --first llvm-openmp 2>/dev/null)
       if [ $? -ne 0 ]; then
-         # llvm-openmp isn't installed with spack; fall back on the homebrew location
+         # llvm-openmp isn't installed with spack; fall back to homebrew location
          omp_dir=${homebrew_libomp_dir}
       fi
    else
@@ -458,7 +465,12 @@ TestESMXProtoRun  ESMX_StartHereProto                     esmx_app  Step1
 TestESMXProtoRun  ESMX_StartHereProto                     esmx_app  Step2
 TestESMXProtoRun  ESMX_StartHereProto                     esmx_app  Step3
 TestESMXProtoRun  ESMX_StartHereProto                     esmx_app  Step4
-TestESMXwDLProto  ESMX_SingleModelInFortranProto          esmx_app
+TestESMXProtoRun  ESMX_StartHereProto                     esmx_app  Step5
+TestESMXProtoRun  ESMX_StartHereProto                     esmx_app  Step6
+TestESMXwDLProto  ESMX_SingleModelInFortranBuilderProto         esmx_app
+TestESMXwDLProto  ESMX_SingleModelInFortranCMakeProto           esmx_app
+TestESMXwDLProto  ESMX_SingleModelInFortranScriptBuilderProto   esmx_app
+TestESMXwDLProto  ESMX_SingleModelInFortranScriptCMakeProto     esmx_app
 TestESMXoDLProto  ESMX_SingleModelInCProto                esmx_app
 TestESMXwAltProto ESMX_AtmOcnProto                        esmx_app
 TestESMXProto     ESMX_AtmOcnFortranAndCProto             esmx_app

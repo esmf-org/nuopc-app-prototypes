@@ -13,5 +13,8 @@ ESMX:
     attributes:
       Verbosity: low
 
-MDL:
-  model:            SiMoCo
+  Components:
+    MDL:
+      model:            ./install/lib/libSiMoCo.*
+      stdout:
+        filename:       myDL.stdout.*
